@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pulso Comercial | Plataforma SaaS CRM para Mypes</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#1e1b4b',
+            },
+            slate: {
+              850: '#151e2e',
+              900: '#0f172a',
+            }
+          },
+          boxShadow: {
+            'soft': '0 2px 10px -2px rgba(15, 23, 42, 0.05), 0 1px 3px -1px rgba(15, 23, 42, 0.03)',
+            'card': '0 4px 20px -2px rgba(15, 23, 42, 0.06)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    /* Transiciones suaves entre vistas */
+    .view-section {
+      animation: fadeSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    /* Scrollbar minimalista */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Modal / Drawer para Previsualizaciones (Mensajes / UX Principles) -->
+  <div id="ux-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 view-section">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+            <i data-lucide="compass" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">Arquitectura de Información & Principios UX</h3>
+            <p class="text-xs text-slate-500">Diseño centrado en adopción y retención en Mypes</p>
+          </div>
+        </div>
+        <button onclick="toggleUxModal(false)" class="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="py-4 space-y-3 text-sm text-slate-600">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+          <span class="font-semibold text-slate-900 block mb-0.5">1. Navegación Enfocada por Rol</span>
+          Cada segmento accede únicamente a sus herramientas críticas (sin ruido operativo), estructurando el ciclo <em>Antes, Durante y Después</em> de cada interacción.
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3 rounded-xl bg-indigo-50/50 border border-indigo-100">
+            <span class="font-semibold text-brand-700 block mb-0.5">Autonomía</span>
+            El usuario decide qué campos filtrar, qué variables calcular, anular operaciones o reordenar prioridades sin bloqueos.
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50/50 border border-emerald-100">
+            <span class="font-semibold text-emerald-800 block mb-0.5">Descubribilidad</span>
+            Todas las opciones de filtrado, variables financieras y parámetros logísticos son visibles e interactivos de un vistazo.
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50/50 border border-amber-100">
+            <span class="font-semibold text-amber-800 block mb-0.5">Ejemplos Orientativos</span>
+            Guías contextuales explícitas ("Ej: Cliente...", "Paso 1 -> Paso 2") reducen la curva de aprendizaje frente a hojas de cálculo.
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+            <span class="font-semibold text-slate-900 block mb-0.5">Minimalismo Funcional</span>
+            Eliminación de columnas redundantes; solo se muestra la información accionable en el momento preciso.
+          </div>
+        </div>
+      </div>
+      <div class="pt-3 border-t border-slate-100 flex justify-end">
+        <button onclick="toggleUxModal(false)" class="px-4 py-2 bg-slate-900 text-white text-sm font-medium rounded-xl hover:bg-slate-800 transition">
+          Entendido
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra Superior de Navegación Enfocada -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 md:h-16 gap-3">
+        
+        <!-- Marca & Propósito -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 to-indigo-800 text-white flex items-center justify-center shadow-sm">
+              <i data-lucide="activity" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-display font-bold text-lg tracking-tight text-slate-900">Pulso Comercial</span>
+                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-brand-50 text-brand-700 border border-brand-200/60">
+                  CRM Mypes
+                </span>
+              </div>
+              <p class="text-[11px] text-slate-500 hidden sm:block">Acompañamiento antes, durante y después de cada cliente</p>
+            </div>
+          </div>
+
+          <!-- Botón UX Info (Móvil) -->
+          <button onclick="toggleUxModal(true)" class="md:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-brand-600"></i>
+            <span>Guía UX</span>
+          </button>
+        </div>
+
+        <!-- Selector de Rol (Navegación Enfocada entre los 3 segmentos) -->
+        <nav aria-label="Selección de perfil operativo" class="flex items-center bg-slate-100/90 p-1 rounded-xl border border-slate-200/70 overflow-x-auto">
+          <button id="tab-vendedor" onclick="switchRole('vendedor')" class="role-tab flex-1 md:flex-none flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap bg-white text-brand-700 shadow-xs">
+            <i data-lucide="briefcase" class="w-4 h-4"></i>
+            <span>Vendedores Mypes</span>
+          </button>
+          <button id="tab-dueno" onclick="switchRole('dueno')" class="role-tab flex-1 md:flex-none flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap">
+            <i data-lucide="crown" class="w-4 h-4"></i>
+            <span>Dueños de Negocio</span>
+          </button>
+          <button id="tab-tecnico" onclick="switchRole('tecnico')" class="role-tab flex-1 md:flex-none flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap">
+            <i data-lucide="cpu" class="w-4 h-4"></i>
+            <span>Personal Técnico</span>
+          </button>
+        </nav>
+
+        <!-- Botón Principios UX (Desktop) -->
+        <div class="hidden md:flex items-center gap-2">
+          <button onclick="toggleUxModal(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-brand-700 bg-slate-50 hover:bg-brand-50 border border-slate-200/80 transition">
+            <i data-lucide="layers" class="w-3.5 h-3.5 text-brand-600"></i>
+            <span>Principios UX</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Sub-barra Contextual del Rol Activo (Navegación Enfocada dentro de la categoría) -->
+  <div class="bg-white border-b border-slate-200/60">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div id="role-context-header" class="flex items-center gap-2.5">
+        <!-- Inyectado dinámicamente -->
+      </div>
+      <div id="role-quick-nav" class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+        <!-- Anclas rápidas enfocadas en la categoría -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- =====================================================================
+         VISTA 1: VENDEDORES DE MYPES
+         Foco: Filtrado ágil vs Excel, Validación reglas negocio, Precios al día
+    ====================================================================== -->
+    <section id="view-vendedor" class="view-section space-y-8">
+
+      <!-- 1. FILTRADO INTELIGENTE DE CLIENTES -->
+      <div id="sec-vendedor-filtro" class="bg-white rounded-2xl border border-slate-200/80 shadow-soft overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-slate-100">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-brand-700 uppercase tracking-wider">Antes de contactar</span>
+                <span class="text-xs text-slate-400">• Búsqueda instantánea sin hojas de Excel</span>
+              </div>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900">Directorio y Filtrado Inteligente de Clientes</h2>
+            </div>
+            <!-- Botón de Autonomía: Limpiar / Restablecer -->
+            <div class="flex items-center gap-2">
+              <span id="client-count-badge" class="text-xs font-medium px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700">
+                Mostrando 6 de 6 clientes
+              </span>
+              <button onclick="resetClientFilters()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 hover:bg-slate-50 transition" title="Restablecer todos los filtros">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span>Limpiar filtros</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Arquitectura de Información: Ejemplo orientativo explícito -->
+          <div class="mt-4 p-3 rounded-xl bg-brand-50/60 border border-brand-100 flex items-start sm:items-center gap-2.5 text-xs text-slate-700">
+            <i data-lucide="lightbulb" class="w-4 h-4 text-brand-600 shrink-0 mt-0.5 sm:mt-0"></i>
+            <div>
+              <span class="font-semibold text-brand-900">Ejemplo de búsqueda rápida:</span>
+              Escribe <button onclick="applyExampleSearch('Bodega')" class="underline font-medium text-brand-700 hover:text-brand-900">"Bodega"</button>, filtra por estado <button onclick="applyExampleFilter('estado', 'Activo')" class="underline font-medium text-brand-700 hover:text-brand-900">"Activo"</button> o activa solo los campos que necesites ver en pantalla.
+            </div>
+          </div>
+
+          <!-- Barra de búsqueda + Selectores de Filtro (Descubribilidad + Autonomía) -->
+          <div class="mt-4 grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div class="md:col-span-5 relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="client-search-input" type="text" oninput="filterClients()" placeholder="Ej: Bodega San Juan, 20512345678, Retail..." class="w-full pl-10 pr-9 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition">
+              <button id="clear-search-btn" onclick="document.getElementById('client-search-input').value=''; filterClients();" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                <i data-lucide="x-circle" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div class="md:col-span-3">
+              <select id="filter-estado" onchange="filterClients()" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition">
+                <option value="Todos">Estado: Todos</option>
+                <option value="Activo">Estado: Activo</option>
+                <option value="En riesgo">Estado: En riesgo</option>
+                <option value="Nuevo">Estado: Nuevo</option>
+              </select>
+            </div>
+
+            <div class="md:col-span-4">
+              <select id="filter-credito" onchange="filterClients()" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition">
+                <option value="Todos">Línea de Crédito: Todas</option>
+                <option value="Con crédito">Con línea aprobada (> S/ 0)</option>
+                <option value="Contado">Solo al contado (S/ 0)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Chips de Autonomía & Minimalismo: Elegir qué columnas/campos visualizar -->
+          <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+            <span class="text-xs font-medium text-slate-500 mr-1 flex items-center gap-1">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+              Campos visibles:
+            </span>
+            <button data-col="ruc" onclick="toggleClientColumn('ruc', this)" class="col-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-brand-50 text-brand-700 border border-brand-200 transition flex items-center gap-1">
+              <i data-lucide="check" class="w-3 h-3"></i> RUC / ID
+            </button>
+            <button data-col="estado" onclick="toggleClientColumn('estado', this)" class="col-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-brand-50 text-brand-700 border border-brand-200 transition flex items-center gap-1">
+              <i data-lucide="check" class="w-3 h-3"></i> Estado
+            </button>
+            <button data-col="credito" onclick="toggleClientColumn('credito', this)" class="col-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-brand-50 text-brand-700 border border-brand-200 transition flex items-center gap-1">
+              <i data-lucide="check" class="w-3 h-3"></i> Línea de Crédito
+            </button>
+            <button data-col="ultimaCompra" onclick="toggleClientColumn('ultimaCompra', this)" class="col-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-brand-50 text-brand-700 border border-brand-200 transition flex items-center gap-1">
+              <i data-lucide="check" class="w-3 h-3"></i> Última Compra
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabla Minimalista de Clientes -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50/80 border-b border-slate-200/70 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                <th class="py-3 px-5">Cliente / Rubro</th>
+                <th class="py-3 px-4 col-ruc">RUC / ID</th>
+                <th class="py-3 px-4 col-estado">Estado</th>
+                <th class="py-3 px-4 col-credito">Línea de Crédito</th>
+                <th class="py-3 px-4 col-ultimaCompra">Última Compra</th>
+                <th class="py-3 px-5 text-right">Acción rápida</th>
+              </tr>
+            </thead>
+            <tbody id="clients-table-body" class="divide-y divide-slate-100 text-sm">
+              <!-- Filas generadas por JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Grid Inferior: Validador de Reglas de Negocio + Actualización de Precios -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- 2. VALIDADOR VISUAL DE REGLAS DE NEGOCIO EN PROPUESTAS -->
+        <div id="sec-vendedor-reglas" class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 shadow-soft p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 uppercase tracking-wider">Durante la negociación</span>
+              <span class="text-xs text-slate-400">Control automático de políticas</span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Validador de Propuesta Comercial</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Verifica al instante si los días de crédito o descuentos cumplen las reglas de la empresa.</p>
+
+            <!-- Formulario interactivo de propuesta -->
+            <div class="mt-4 space-y-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Cliente seleccionado</label>
+                <select id="prop-cliente" onchange="validateProposal()" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-brand-500">
+                  <!-- Opciones cargadas desde clientes -->
+                </select>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Monto (S/)</label>
+                  <input id="prop-monto" type="number" value="4500" min="100" step="100" oninput="validateProposal()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-brand-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Días de Crédito</label>
+                  <input id="prop-credito-dias" type="number" value="45" min="0" max="120" step="5" oninput="validateProposal()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-brand-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Descuento (%)</label>
+                  <input id="prop-descuento" type="number" value="18" min="0" max="50" step="1" oninput="validateProposal()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-brand-500">
+                </div>
+              </div>
+
+              <!-- Alerta Visual Inmediata de Regla de Negocio -->
+              <div id="proposal-validation-box" class="mt-4 rounded-xl p-4 border transition-all">
+                <!-- Renderizado dinámicamente por JS -->
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+            <button onclick="autoFixProposal()" id="btn-autofix-proposal" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-100 text-amber-900 hover:bg-amber-200 transition flex items-center gap-1.5">
+              <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+              <span>Corregir según política</span>
+            </button>
+            <button onclick="submitProposal()" id="btn-submit-proposal" class="px-4 py-2 rounded-xl text-xs font-semibold bg-brand-600 text-white hover:bg-brand-700 transition flex items-center gap-1.5 shadow-xs">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              <span>Registrar propuesta</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. ACTUALIZACIÓN DE PRECIOS DE CATÁLOGO EN TIEMPO REAL -->
+        <div id="sec-vendedor-catalogo" class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 shadow-soft p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 uppercase tracking-wider">Catálogo Vigente</span>
+              <span id="catalog-last-sync" class="text-[11px] font-medium text-slate-500 flex items-center gap-1">
+                <i data-lucide="clock" class="w-3 h-3 text-slate-400"></i>
+                Sincronizado hace 2h
+              </span>
+            </div>
+            <div class="flex items-center justify-between gap-3 mt-1">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900">Actualización de Precios</h3>
+                <p class="text-xs text-slate-500">Evita enviar cotizaciones con tarifas desactualizadas.</p>
+              </div>
+              <button onclick="syncAllCatalogPrices()" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition shadow-xs">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                <span>Actualizar todo</span>
+              </button>
+            </div>
+
+            <!-- Lista minimalista de productos -->
+            <div id="catalog-list" class="mt-4 divide-y divide-slate-100 border border-slate-200/70 rounded-xl overflow-hidden">
+              <!-- Items generados por JS -->
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span id="catalog-status-summary">2 productos requieren actualización de tarifa</span>
+            <span class="font-medium text-brand-600">Lista Mayorista v2026.4</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- =====================================================================
+         VISTA 2: DUEÑOS DE NEGOCIO
+         Foco: 1° Crear Cotización (con guía y variables), 2° Notificar pendientes, 3° Postventa
+    ====================================================================== -->
+    <section id="view-dueno" class="view-section hidden space-y-8">
+
+      <!-- 1. CREAR COTIZACIÓN (DEBE IR PRIMERO) -->
+      <div id="sec-dueno-cotizacion" class="bg-white rounded-2xl border border-slate-200/80 shadow-soft overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-slate-100">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-brand-50 text-brand-700 uppercase tracking-wider">Prioridad #1 • Cierre Comercial</span>
+                <span class="text-xs text-slate-400">• Cálculo modular autónomo</span>
+              </div>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900">Generador Inteligente de Cotizaciones</h2>
+            </div>
+
+            <!-- Autonomía: Botón para Anular / Reiniciar operación -->
+            <button onclick="cancelQuoteOperation()" class="self-start md:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200/70 transition">
+              <i data-lucide="x-octagon" class="w-3.5 h-3.5"></i>
+              <span>Anular y reiniciar operación</span>
+            </button>
+          </div>
+
+          <!-- Arquitectura de Información: Ejemplo guía paso a paso de inicio a fin -->
+          <div class="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="text-xs font-bold text-slate-800 mb-2 flex items-center gap-1.5">
+              <i data-lucide="map" class="w-4 h-4 text-brand-600"></i>
+              <span>Ejemplo guía para crear una cotización de inicio a fin:</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+              <div class="flex items-center gap-2 bg-white p-2.5 rounded-lg border border-slate-200/60">
+                <span class="w-5 h-5 rounded-full bg-brand-600 text-white font-bold flex items-center justify-center text-[11px] shrink-0">1</span>
+                <span class="text-slate-600"><strong class="text-slate-900">Tipo:</strong> Elige modalidad (ej. <em>Por Volumen</em> para pedidos mayores).</span>
+              </div>
+              <div class="flex items-center gap-2 bg-white p-2.5 rounded-lg border border-slate-200/60">
+                <span class="w-5 h-5 rounded-full bg-brand-600 text-white font-bold flex items-center justify-center text-[11px] shrink-0">2</span>
+                <span class="text-slate-600"><strong class="text-slate-900">Variables:</strong> Activa solo los factores que aplican (ej. Margen + IGV).</span>
+              </div>
+              <div class="flex items-center gap-2 bg-white p-2.5 rounded-lg border border-slate-200/60">
+                <span class="w-5 h-5 rounded-full bg-brand-600 text-white font-bold flex items-center justify-center text-[11px] shrink-0">3</span>
+                <span class="text-slate-600"><strong class="text-slate-900">Emisión:</strong> Revisa el margen neto y envía al cliente al instante.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Columna Izquierda: Configuración y Variables (Descubribilidad + Minimalismo) -->
+          <div class="lg:col-span-7 space-y-5">
+            
+            <!-- Paso 1: Tipo de Cotización -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                Paso 1. Selecciona el tipo de cotización
+              </label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <button type="button" onclick="selectQuoteType('estandar')" id="qtype-estandar" class="quote-type-btn p-3 rounded-xl border-2 border-brand-600 bg-brand-50/40 text-left transition">
+                  <div class="font-bold text-sm text-slate-900">Estándar</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">Venta directa puntual</div>
+                </button>
+                <button type="button" onclick="selectQuoteType('volumen')" id="qtype-volumen" class="quote-type-btn p-3 rounded-xl border border-slate-200 hover:border-slate-300 bg-white text-left transition">
+                  <div class="font-bold text-sm text-slate-900">Por Volumen</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">Escala mayorista (-8% sugerido)</div>
+                </button>
+                <button type="button" onclick="selectQuoteType('recurrente')" id="qtype-recurrente" class="quote-type-btn p-3 rounded-xl border border-slate-200 hover:border-slate-300 bg-white text-left transition">
+                  <div class="font-bold text-sm text-slate-900">Recurrente</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">Abastecimiento mensual</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Datos mínimos del destinatario -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Cliente destinatario</label>
+                <input id="quote-client-name" type="text" value="Inversiones El Sol S.A.C." placeholder="Nombre de empresa o contacto" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-brand-500">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Concepto / Paquete</label>
+                <input id="quote-concept" type="text" value="Lote Abastecimiento Q4" placeholder="Ej: Equipamiento comercial" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-brand-500">
+              </div>
+            </div>
+
+            <!-- Paso 2: Variables de Cálculo (Descubribilidad + Autonomía para activar/desactivar) -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                  Paso 2. Variables de cálculo (Activa sobre cuáles operar)
+                </label>
+                <span class="text-[11px] text-slate-500">Marca o desmarca según necesites</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Variable Base: Costo Unitario -->
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-semibold text-slate-800">Costo Base Unitario (S/)</span>
+                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">Base</span>
+                  </div>
+                  <input id="qvar-base" type="number" value="120" min="1" oninput="calculateQuote()" class="w-full px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg font-medium">
+                </div>
+
+                <!-- Variable Base: Cantidad -->
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-semibold text-slate-800">Cantidad (Unidades)</span>
+                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">Base</span>
+                  </div>
+                  <input id="qvar-qty" type="number" value="25" min="1" oninput="calculateQuote()" class="w-full px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg font-medium">
+                </div>
+
+                <!-- Variable Opcional: Margen de Ganancia -->
+                <div id="card-var-margen" class="p-3 rounded-xl border border-brand-200 bg-white transition">
+                  <label class="flex items-center justify-between cursor-pointer mb-1.5">
+                    <span class="text-xs font-semibold text-slate-800 flex items-center gap-2">
+                      <input id="chk-margen" type="checkbox" checked onchange="toggleQuoteVar('margen')" class="rounded text-brand-600 focus:ring-brand-500">
+                      Margen Comercial (%)
+                    </span>
+                    <span class="text-[11px] text-emerald-600 font-semibold">+ Ganancia</span>
+                  </label>
+                  <input id="qvar-margen" type="number" value="30" min="0" max="200" oninput="calculateQuote()" class="w-full px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-lg font-medium">
+                </div>
+
+                <!-- Variable Opcional: Descuento -->
+                <div id="card-var-descuento" class="p-3 rounded-xl border border-slate-200 bg-white transition">
+                  <label class="flex items-center justify-between cursor-pointer mb-1.5">
+                    <span class="text-xs font-semibold text-slate-800 flex items-center gap-2">
+                      <input id="chk-descuento" type="checkbox" onchange="toggleQuoteVar('descuento')" class="rounded text-brand-600 focus:ring-brand-500">
+                      Descuento Negociado (%)
+                    </span>
+                    <span class="text-[11px] text-amber-600 font-semibold">- Ajuste</span>
+                  </label>
+                  <input id="qvar-descuento" type="number" value="8" min="0" max="80" disabled oninput="calculateQuote()" class="w-full px-3 py-1.5 text-sm bg-slate-100 text-slate-400 border border-slate-200 rounded-lg font-medium">
+                </div>
+
+                <!-- Variable Opcional: Impuestos IGV -->
+                <div id="card-var-igv" class="p-3 rounded-xl border border-brand-200 bg-white transition">
+                  <label class="flex items-center justify-between cursor-pointer mb-1.5">
+                    <span class="text-xs font-semibold text-slate-800 flex items-center gap-2">
+                      <input id="chk-igv" type="checkbox" checked onchange="toggleQuoteVar('igv')" class="rounded text-brand-600 focus:ring-brand-500">
+                      Impuesto IGV (18%)
+                    </span>
+                    <span class="text-[11px] text-slate-500 font-semibold">Tributario</span>
+                  </label>
+                  <input id="qvar-igv" type="number" value="18" min="0" max="30" oninput="calculateQuote()" class="w-full px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-lg font-medium">
+                </div>
+
+                <!-- Variable Opcional: Costo de Envío -->
+                <div id="card-var-envio" class="p-3 rounded-xl border border-brand-200 bg-white transition">
+                  <label class="flex items-center justify-between cursor-pointer mb-1.5">
+                    <span class="text-xs font-semibold text-slate-800 flex items-center gap-2">
+                      <input id="chk-envio" type="checkbox" checked onchange="toggleQuoteVar('envio')" class="rounded text-brand-600 focus:ring-brand-500">
+                      Flete / Envío (S/)
+                    </span>
+                    <span class="text-[11px] text-slate-500 font-semibold">Logística</span>
+                  </label>
+                  <input id="qvar-envio" type="number" value="85" min="0" oninput="calculateQuote()" class="w-full px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-lg font-medium">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Columna Derecha: Resumen Financiero en Vivo & Emisión -->
+          <div class="lg:col-span-5 bg-slate-900 text-white rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+                <div>
+                  <span class="text-[11px] uppercase tracking-wider text-indigo-300 font-semibold">Paso 3. Vista Previa Financiera</span>
+                  <h3 id="quote-summary-title" class="text-base font-bold mt-0.5">Cotización Estándar</h3>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-medium text-slate-300">PEN (S/)</span>
+              </div>
+
+              <div class="py-4 space-y-2.5 text-sm">
+                <div class="flex justify-between text-slate-300">
+                  <span>Subtotal costo base (<span id="res-qty">25</span> und):</span>
+                  <span id="res-base" class="font-medium text-white">S/ 3,000.00</span>
+                </div>
+                <div id="row-res-margen" class="flex justify-between text-emerald-400">
+                  <span>+ Margen comercial (<span id="res-margen-pct">30</span>%):</span>
+                  <span id="res-margen" class="font-medium">+ S/ 900.00</span>
+                </div>
+                <div id="row-res-descuento" class="hidden justify-between text-amber-400">
+                  <span>- Descuento aplicado (<span id="res-desc-pct">8</span>%):</span>
+                  <span id="res-descuento" class="font-medium">- S/ 0.00</span>
+                </div>
+                <div id="row-res-envio" class="flex justify-between text-slate-300">
+                  <span>+ Flete / Envío:</span>
+                  <span id="res-envio" class="font-medium text-white">S/ 85.00</span>
+                </div>
+                <div id="row-res-igv" class="flex justify-between text-slate-300">
+                  <span>+ IGV (<span id="res-igv-pct">18</span>%):</span>
+                  <span id="res-igv" class="font-medium text-white">S/ 717.30</span>
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-slate-800">
+                <div class="flex items-baseline justify-between">
+                  <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Total Cotizado</span>
+                  <span id="res-total" class="text-2xl sm:text-3xl font-display font-extrabold text-white">S/ 4,702.30</span>
+                </div>
+                <div class="mt-2 flex items-center justify-between text-xs">
+                  <span class="text-slate-400">Utilidad neta estimada:</span>
+                  <span id="res-profit" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold">S/ 900.00</span>
+                </div>
+              </div>
+            </div>
+
+            <button onclick="generateAndSendQuote()" class="mt-6 w-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-brand-900/50">
+              <i data-lucide="file-check-2" class="w-4 h-4"></i>
+              <span>Generar y enviar cotización</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid Inferior Dueño: Notificar Pendientes + Postventa -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- 2. NOTIFICAR CLIENTES QUE AÚN NO ACEPTAN LA OFERTA -->
+        <div id="sec-dueno-pendientes" class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 shadow-soft p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 uppercase tracking-wider">Seguimiento de Cierre</span>
+            <span id="pending-quotes-badge" class="text-xs font-semibold text-slate-500">3 ofertas sin respuesta</span>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">Cotizaciones Pendientes de Aceptación</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Envía un recordatorio oportuno para destrabar ventas que aún no cierran.</p>
+
+          <div id="pending-quotes-list" class="mt-4 space-y-3">
+            <!-- Renderizado por JS -->
+          </div>
+        </div>
+
+        <!-- 3. GESTIÓN POSTVENTA PARA RETENCIÓN A LARGO PLAZO -->
+        <div id="sec-dueno-postventa" class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 shadow-soft p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 uppercase tracking-wider">Después de la venta • Retención</span>
+            <span class="text-xs font-semibold text-emerald-700">94% Retención trimestral</span>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">Fidelización y Seguimiento Postventa</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Acompaña al cliente tras la entrega para asegurar satisfacción y recompra.</p>
+
+          <div id="postventa-list" class="mt-4 space-y-3">
+            <!-- Renderizado por JS -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- =====================================================================
+         VISTA 3: PERSONAL CON CONOCIMIENTO TÉCNICO
+         Foco: Seguridad del sistema, Calculadora demora logística, Priorizador tareas
+    ====================================================================== -->
+    <section id="view-tecnico" class="view-section hidden space-y-8">
+
+      <!-- 1. MONITOR DE SEGURIDAD DEL SISTEMA -->
+      <div id="sec-tecnico-seguridad" class="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 uppercase tracking-wider">Integridad & Confianza</span>
+              <span class="inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                Todos los servicios operativos
+              </span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Estado y Calidad de Seguridad del Sistema</h2>
+          </div>
+          <button onclick="runSecurityAudit()" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition">
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+            <span>Ejecutar verificación rápida</span>
+          </button>
+        </div>
+
+        <div id="security-metrics-grid" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div class="flex items-center justify-between text-slate-500 mb-2">
+              <span class="text-xs font-semibold">Cifrado de Datos</span>
+              <i data-lucide="lock" class="w-4 h-4 text-emerald-600"></i>
+            </div>
+            <div class="text-base font-bold text-slate-900">AES-256 & TLS 1.3</div>
+            <p class="text-[11px] text-slate-500 mt-1">Tránsito y almacenamiento encriptado de extremo a extremo.</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div class="flex items-center justify-between text-slate-500 mb-2">
+              <span class="text-xs font-semibold">Disponibilidad SLA</span>
+              <i data-lucide="server" class="w-4 h-4 text-brand-600"></i>
+            </div>
+            <div class="text-base font-bold text-slate-900">99.98% Uptime</div>
+            <p class="text-[11px] text-slate-500 mt-1">Latencia promedio API: 42 ms sin caídas en 90 días.</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div class="flex items-center justify-between text-slate-500 mb-2">
+              <span class="text-xs font-semibold">Respaldos & Recuperación</span>
+              <i data-lucide="database-backup" class="w-4 h-4 text-emerald-600"></i>
+            </div>
+            <div class="text-base font-bold text-slate-900">Snapshots cada 6h</div>
+            <p id="last-backup-text" class="text-[11px] text-slate-500 mt-1">Último respaldo verificado: Hoy, 06:00 AM.</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div class="flex items-center justify-between text-slate-500 mb-2">
+              <span class="text-xs font-semibold">Control de Acceso (RBAC)</span>
+              <i data-lucide="key-round" class="w-4 h-4 text-brand-600"></i>
+            </div>
+            <div class="text-base font-bold text-slate-900">2FA + Auditoría Activa</div>
+            <p class="text-[11px] text-slate-500 mt-1">0 intentos no autorizados bloqueados en las últimas 24h.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid Inferior Técnico: Calculadora Logística + Priorizador de Tareas -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- 2. CALCULADORA DE DEMORA LOGÍSTICA -->
+        <div id="sec-tecnico-logistica" class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 shadow-soft p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-brand-700 uppercase tracking-wider">Promesa de Entrega</span>
+              <button onclick="resetLogisticsCalc()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 flex items-center gap-1">
+                <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+                <span>Volver a valores base</span>
+              </button>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Calculadora de Demora Logística</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Estima tiempos reales de despacho y comunica la fecha exacta al cliente.</p>
+
+            <!-- Arquitectura de Información: Ejemplo ilustrativo claro -->
+            <div class="mt-3.5 p-3 rounded-xl bg-brand-50/60 border border-brand-100 text-xs text-slate-700 flex items-start gap-2">
+              <i data-lucide="info" class="w-4 h-4 text-brand-600 shrink-0 mt-0.5"></i>
+              <div>
+                <span class="font-semibold text-brand-900">Ejemplo de cálculo:</span>
+                Zona <em>Nacional Interprovincial (36h)</em> + Preparación almacén <em>(4h)</em> + Carga pesada <em>(+6h)</em> = <strong>46 horas totales</strong> hasta entrega.
+              </div>
+            </div>
+
+            <!-- Variables configurables (Descubribilidad + Autonomía) -->
+            <div class="mt-4 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Zona / Distancia Destino</label>
+                  <select id="log-zona" onchange="calculateLogistics()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-brand-500">
+                    <option value="6">Lima Metropolitana (6h base)</option>
+                    <option value="18">Cercanías / Norte Chico (18h base)</option>
+                    <option value="36" selected>Nacional Interprovincial (36h base)</option>
+                    <option value="60">Zona Remota / Selva (60h base)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Modalidad de Transporte</label>
+                  <select id="log-transporte" onchange="calculateLogistics()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-brand-500">
+                    <option value="1">Terrestre Estándar (x1.0)</option>
+                    <option value="0.55">Aéreo Express (x0.55 tiempo)</option>
+                    <option value="1.25">Consolidado Económico (x1.25)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Preparación Almacén (horas)</label>
+                  <input id="log-prep" type="number" value="4" min="1" max="48" oninput="calculateLogistics()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-brand-500">
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Factor Contingencia / Tráfico</label>
+                  <select id="log-contingencia" onchange="calculateLogistics()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-brand-500">
+                    <option value="0">Ruta despejada (+0h)</option>
+                    <option value="4" selected>Tráfico / Revisión aduana (+4h)</option>
+                    <option value="12">Clima adverso / Alta demanda (+12h)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Resultado Dinámico de Fecha y Hora -->
+            <div class="mt-4 p-4 rounded-xl bg-slate-900 text-white">
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <span>Tiempo total estimado de operación</span>
+                <span id="log-total-hours" class="font-bold text-indigo-300">44 horas</span>
+              </div>
+              <div class="mt-1.5 flex items-baseline justify-between gap-2">
+                <span class="text-xs text-slate-300">Fecha estimada entrega:</span>
+                <span id="log-eta-date" class="text-base sm:text-lg font-display font-bold text-emerald-400">Domingo 13 Dic, 04:42 AM</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-100 flex justify-end">
+            <button onclick="copyLogisticsToClient()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-semibold bg-brand-600 text-white hover:bg-brand-700 transition flex items-center justify-center gap-1.5 shadow-xs">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Copiar comunicado de entrega para el cliente</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. PRIORIZADOR Y AJUSTADOR DE TAREAS DIARIAS -->
+        <div id="sec-tecnico-tareas" class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 shadow-soft p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-rose-50 text-rose-700 uppercase tracking-wider">Claridad Operativa Diaria</span>
+              <span id="tech-workload-label" class="text-xs font-semibold text-slate-600">Carga hoy: 5.5h / 8h</span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Priorizador de Tareas del Día</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Define qué ejecutar primero con acciones directas y ajusta tu jornada.</p>
+
+            <!-- Barra visual de capacidad diaria -->
+            <div class="mt-3 w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+              <div id="tech-workload-bar" class="bg-brand-600 h-full rounded-full transition-all duration-300" style="width: 68%;"></div>
+            </div>
+
+            <!-- Lista de tareas priorizables con acción clara -->
+            <div id="tech-tasks-list" class="mt-4 space-y-2.5">
+              <!-- Renderizado por JS -->
+            </div>
+          </div>
+
+          <!-- Agregar nueva tarea rápida -->
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2">
+            <input id="new-tech-task-input" type="text" placeholder="Nueva tarea técnica (ej. Validar webhook pagos)..." class="flex-1 px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-brand-500">
+            <select id="new-tech-task-prio" class="px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl">
+              <option value="Alta">Alta</option>
+              <option value="Media">Media</option>
+            </select>
+            <button onclick="addTechTask()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition shrink-0">
+              + Añadir
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer Minimalista -->
+  <footer class="border-t border-slate-200/70 bg-white mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <span class="font-semibold text-slate-700">Pulso Comercial SaaS</span>
+        <span>• Plataforma CRM enfocada en adopción y retención Mype</span>
+      </div>
+      <div>
+        <span>Arquitectura UX: Navegación Enfocada • Autonomía • Descubribilidad • Minimalismo</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       LÓGICA JAVASCRIPT INTERACTIVA (100% FUNCIONAL EN NAVEGADOR)
+  ========================================================================== -->
+  <script>
+    // --- ESTADO INICIAL DE DATOS ---
+    const clientsData = [
+      { id: 1, nombre: 'Bodega San Juan', rubro: 'Retail / Abarrotes', ruc: '20512345678', estado: 'Activo', creditoMax: 5000, esNuevo: false, ultimaCompra: 'Hace 3 días' },
+      { id: 2, nombre: 'Distribuidora Los Andes', rubro: 'Mayorista Bebidas', ruc: '20609876543', estado: 'Activo', creditoMax: 12000, esNuevo: false, ultimaCompra: 'Hace 1 semana' },
+      { id: 3, nombre: 'Ferretería El Maestro', rubro: 'Construcción', ruc: '10432198765', estado: 'Nuevo', creditoMax: 0, esNuevo: true, ultimaCompra: 'Sin compras aún' },
+      { id: 4, nombre: 'Minimarket Santa Rosa', rubro: 'Retail / Consumo', ruc: '20554433221', estado: 'En riesgo', creditoMax: 3000, esNuevo: false, ultimaCompra: 'Hace 48 días' },
+      { id: 5, nombre: 'Panadería Artesanal Sur', rubro: 'Alimentos', ruc: '20601122334', estado: 'Activo', creditoMax: 4000, esNuevo: false, ultimaCompra: 'Ayer' },
+      { id: 6, nombre: 'Botica Salud Total', rubro: 'Farmacia', ruc: '10765432109', estado: 'Nuevo', creditoMax: 0, esNuevo: true, ultimaCompra: 'Cotizando' }
+    ];
+
+    let visibleColumns = {
+      ruc: true,
+      estado: true,
+      credito: true,
+      ultimaCompra: true
+    };
+
+    let catalogItems = [
+      { id: 'PRD-01', nombre: 'Pack Mayorista Aceite Vegetal 1L (x12)', precioAnterior: 98.00, precioActual: 104.50, actualizado: false },
+      { id: 'PRD-02', nombre: 'Saco Arroz Extra Superior 50kg', precioAnterior: 145.00, precioActual: 145.00, actualizado: true },
+      { id: 'PRD-03', nombre: 'Caja Conservas Filete Atún (x24)', precioAnterior: 112.00, precioActual: 118.00, actualizado: false },
+      { id: 'PRD-04', nombre: 'Detergente Industrial Multipropósito 10kg', precioAnterior: 64.00, precioActual: 64.00, actualizado: true }
+    ];
+
+    let pendingQuotes = [
+      { id: 'COT-104', cliente: 'Distribuidora Los Andes', monto: 'S/ 6,850.00', diasSinRespuesta: 4, notificado: false },
+      { id: 'COT-107', cliente: 'Ferretería El Maestro', monto: 'S/ 2,340.00', diasSinRespuesta: 2, notificado: false },
+      { id: 'COT-109', cliente: 'Minimarket Santa Rosa', monto: 'S/ 3,190.00', diasSinRespuesta: 6, notificado: false }
+    ];
+
+    let postventaClients = [
+      { id: 'PV-01', cliente: 'Bodega San Juan', entrega: 'Entregado hace 5 días', salud: 'Óptima', proximaRecompra: 'En 9 días', contactado: false },
+      { id: 'PV-02', cliente: 'Panadería Artesanal Sur', entrega: 'Entregado hace 12 días', salud: 'Check-in pendiente', proximaRecompra: 'En 3 días', contactado: false },
+      { id: 'PV-03', cliente: 'Botica Salud Total', entrega: 'Primera compra completada', salud: 'Onboarding activo', proximaRecompra: 'En 15 días', contactado: false }
+    ];
+
+    let techTasks = [
+      { id: 1, titulo: 'Verificar sincronización de precios en API Catálogo', bloque: '09:00 - 10:30', horas: 1.5, prioridad: 'Alta', accion: 'Ejecutar ahora', estado: 'En curso' },
+      { id: 2, titulo: 'Validar tiempos de ruta despacho interprovincial', bloque: '11:00 - 13:00', horas: 2.0, prioridad: 'Alta', accion: 'Iniciar cálculo', estado: 'Pendiente' },
+      { id: 3, titulo: 'Revisar logs de respaldo automático nocturno', bloque: '15:00 - 17:00', horas: 2.0, prioridad: 'Media', accion: 'Auditar logs', estado: 'Pendiente' }
+    ];
+
+    let currentQuoteType = 'estandar';
+
+    // --- UTILIDADES UI (TOASTS Y MODALES) ---
+    function showToast(title, message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-slate-900 text-white border-slate-800',
+        warning: 'bg-amber-950 text-amber-50 border-amber-800',
+        info: 'bg-brand-900 text-white border-brand-700'
+      };
+      const iconName = type === 'success' ? 'check-circle-2' : (type === 'warning' ? 'alert-triangle' : 'info');
+      const iconColor = type === 'success' ? 'text-emerald-400' : (type === 'warning' ? 'text-amber-400' : 'text-indigo-300');
+
+      toast.className = `pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl border shadow-xl transition-all duration-300 ${colors[type] || colors.success}`;
+      toast.innerHTML = `
+        <i data-lucide="${iconName}" class="w-5 h-5 ${iconColor} shrink-0 mt-0.5"></i>
+        <div class="flex-1 text-xs">
+          <div class="font-bold text-sm">${title}</div>
+          <div class="text-slate-300 mt-0.5 leading-relaxed">${message}</div>
+        </div>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3800);
+    }
+
+    function toggleUxModal(show) {
+      const modal = document.getElementById('ux-modal');
+      if (show) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    // --- CAMBIO DE ROL (NAVEGACIÓN ENFOCADA) ---
+    function switchRole(role) {
+      // Actualizar pestañas
+      document.querySelectorAll('.role-tab').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-brand-700', 'shadow-xs', 'font-semibold');
+        btn.classList.add('text-slate-600', 'font-medium');
+      });
+      const activeBtn = document.getElementById(`tab-${role}`);
+      activeBtn.classList.remove('text-slate-600', 'font-medium');
+      activeBtn.classList.add('bg-white', 'text-brand-700', 'shadow-xs', 'font-semibold');
+
+      // Mostrar sección correspondiente
+      ['vendedor', 'dueno', 'tecnico'].forEach(r => {
+        const el = document.getElementById(`view-${r}`);
+        if (r === role) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      // Actualizar sub-barra contextual enfocada
+      const contextHeader = document.getElementById('role-context-header');
+      const quickNav = document.getElementById('role-quick-nav');
+
+      if (role === 'vendedor') {
+        contextHeader.innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-brand-600"></span>
+          <span class="text-xs font-bold text-slate-800">Espacio Vendedor Mype:</span>
+          <span class="text-xs text-slate-500">Búsqueda ágil de cartera, validación de crédito y precios al día</span>
+        `;
+        quickNav.innerHTML = `
+          <a href="#sec-vendedor-filtro" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-600 transition whitespace-nowrap">1. Filtrar Clientes</a>
+          <a href="#sec-vendedor-reglas" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-600 transition whitespace-nowrap">2. Validar Propuesta</a>
+          <a href="#sec-vendedor-catalogo" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-600 transition whitespace-nowrap">3. Precios Catálogo</a>
+        `;
+      } else if (role === 'dueno') {
+        contextHeader.innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+          <span class="text-xs font-bold text-slate-800">Espacio Dueño de Negocio:</span>
+          <span class="text-xs text-slate-500">Cotización modular, cierre de pendientes y fidelización postventa</span>
+        `;
+        quickNav.innerHTML = `
+          <a href="#sec-dueno-cotizacion" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-brand-50 text-brand-700 transition whitespace-nowrap">1. Crear Cotización</a>
+          <a href="#sec-dueno-pendientes" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-600 transition whitespace-nowrap">2. Notificar Pendientes</a>
+          <a href="#sec-dueno-postventa" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-600 transition whitespace-nowrap">3. Postventa</a>
+        `;
+      } else {
+        contextHeader.innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+          <span class="text-xs font-bold text-slate-800">Espacio Personal Técnico:</span>
+          <span class="text-xs text-slate-500">Seguridad operativa, tiempos logísticos y ejecución priorizada</span>
+        `;
+        quickNav.innerHTML = `
+          <a href="#sec-tecnico-seguridad" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-600 transition whitespace-nowrap">1. Seguridad</a>
+          <a href="#sec-tecnico-logistica" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-600 transition whitespace-nowrap">2. Demora Logística</a>
+          <a href="#sec-tecnico-tareas" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-600 transition whitespace-nowrap">3. Priorizar Tareas</a>
+        `;
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // MÓDULO 1: VENDEDORES DE MYPES
+    // =========================================================================
+    function renderClientsTable(list) {
+      const tbody = document.getElementById('clients-table-body');
+      document.getElementById('client-count-badge').textContent = `Mostrando ${list.length} de ${clientsData.length} clientes`;
+
+      if (list.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 text-center text-slate-500 text-sm">
+              No se encontraron clientes con esos criterios.
+              <button onclick="resetClientFilters()" class="text-brand-600 font-semibold underline ml-1">Restablecer filtros</button>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = list.map(c => {
+        const badgeStyles = {
+          'Activo': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+          'En riesgo': 'bg-rose-50 text-rose-700 border-rose-200',
+          'Nuevo': 'bg-indigo-50 text-brand-700 border-indigo-200'
+        };
+        const creditoText = c.creditoMax > 0 ? `S/ ${c.creditoMax.toLocaleString('es-PE')}` : 'Solo contado';
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition">
+            <td class="py-3.5 px-5">
+              <div class="font-semibold text-slate-900">${c.nombre}</div>
+              <div class="text-xs text-slate-500">${c.rubro}</div>
+            </td>
+            <td class="py-3.5 px-4 font-mono text-xs text-slate-600 col-ruc ${visibleColumns.ruc ? '' : 'hidden'}">${c.ruc}</td>
+            <td class="py-3.5 px-4 col-estado ${visibleColumns.estado ? '' : 'hidden'}">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeStyles[c.estado]}">${c.estado}</span>
+            </td>
+            <td class="py-3.5 px-4 text-xs font-medium text-slate-700 col-credito ${visibleColumns.credito ? '' : 'hidden'}">${creditoText}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-500 col-ultimaCompra ${visibleColumns.ultimaCompra ? '' : 'hidden'}">${c.ultimaCompra}</td>
+            <td class="py-3.5 px-5 text-right">
+              <button onclick="selectClientForProposal(${c.id})" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 transition">
+                <span>Evaluar propuesta</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function filterClients() {
+      const query = document.getElementById('client-search-input').value.toLowerCase().trim();
+      const estado = document.getElementById('filter-estado').value;
+      const credito = document.getElementById('filter-credito').value;
+
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (query.length > 0) clearBtn.classList.remove('hidden');
+      else clearBtn.classList.add('hidden');
+
+      const filtered = clientsData.filter(c => {
+        const matchText = c.nombre.toLowerCase().includes(query) ||
+                          c.ruc.includes(query) ||
+                          c.rubro.toLowerCase().includes(query);
+        const matchEstado = estado === 'Todos' || c.estado === estado;
+        const matchCredito = credito === 'Todos' ||
+                             (credito === 'Con crédito' && c.creditoMax > 0) ||
+                             (credito === 'Contado' && c.creditoMax === 0);
+        return matchText && matchEstado && matchCredito;
+      });
+
+      renderClientsTable(filtered);
+    }
+
+    function applyExampleSearch(text) {
+      document.getElementById('client-search-input').value = text;
+      filterClients();
+    }
+
+    function applyExampleFilter(field, val) {
+      if (field === 'estado') document.getElementById('filter-estado').value = val;
+      filterClients();
+    }
+
+    function resetClientFilters() {
+      document.getElementById('client-search-input').value = '';
+      document.getElementById('filter-estado').value = 'Todos';
+      document.getElementById('filter-credito').value = 'Todos';
+      filterClients();
+      showToast('Filtros restablecidos', 'Se muestran todos los clientes de tu cartera.', 'info');
+    }
+
+    function toggleClientColumn(colKey, btn) {
+      visibleColumns[colKey] = !visibleColumns[colKey];
+      const cells = document.querySelectorAll(`.col-${colKey}`);
+      cells.forEach(cell => {
+        if (visibleColumns[colKey]) cell.classList.remove('hidden');
+        else cell.classList.add('hidden');
+      });
+
+      if (visibleColumns[colKey]) {
+        btn.classList.remove('bg-slate-100', 'text-slate-500', 'border-slate-200');
+        btn.classList.add('bg-brand-50', 'text-brand-700', 'border-brand-200');
+      } else {
+        btn.classList.add('bg-slate-100', 'text-slate-500', 'border-slate-200');
+        btn.classList.remove('bg-brand-50', 'text-brand-700', 'border-brand-200');
+      }
+    }
+
+    function selectClientForProposal(clientId) {
+      document.getElementById('prop-cliente').value = clientId;
+      validateProposal();
+      document.getElementById('sec-vendedor-reglas').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showToast('Cliente cargado en validador', 'Revisa los límites de crédito y descuento permitidos.', 'info');
+    }
+
+    // Validador de Reglas de Negocio
+    function populateProposalClients() {
+      const sel = document.getElementById('prop-cliente');
+      sel.innerHTML = clientsData.map(c => `
+        <option value="${c.id}">${c.nombre} (${c.estado} • Límite: S/ ${c.creditoMax})</option>
+      `).join('');
+      // Seleccionar un cliente nuevo o con límite bajo por defecto para demostrar la alerta visual al iniciar
+      sel.value = "3";
+    }
+
+    function validateProposal() {
+      const clientId = parseInt(document.getElementById('prop-cliente').value);
+      const client = clientsData.find(c => c.id === clientId);
+      const monto = parseFloat(document.getElementById('prop-monto').value) || 0;
+      const diasCredito = parseInt(document.getElementById('prop-credito-dias').value) || 0;
+      const descuento = parseFloat(document.getElementById('prop-descuento').value) || 0;
+
+      const box = document.getElementById('proposal-validation-box');
+      const btnFix = document.getElementById('btn-autofix-proposal');
+      const btnSubmit = document.getElementById('btn-submit-proposal');
+
+      const violations = [];
+
+      // Regla 1: Clientes nuevos o sin línea de crédito no pueden tener crédito > 0 días
+      if (client.creditoMax === 0 && diasCredito > 0) {
+        violations.push(`<strong>Crédito no permitido:</strong> "${client.nombre}" es un cliente ${client.estado.toLowerCase()} sin línea aprobada (máximo 0 días / contado).`);
+      } else if (diasCredito > 30) {
+        violations.push(`<strong>Plazo excedido:</strong> El crédito máximo estándar es de 30 días (ingresaste ${diasCredito} días).`);
+      }
+
+      // Regla 2: Monto supera línea de crédito aprobada
+      if (diasCredito > 0 && client.creditoMax > 0 && monto > client.creditoMax) {
+        violations.push(`<strong>Línea superada:</strong> El monto S/ ${monto.toLocaleString()} excede su tope de S/ ${client.creditoMax.toLocaleString()}.`);
+      }
+
+      // Regla 3: Descuento máximo permitido 15%
+      if (descuento > 15) {
+        violations.push(`<strong>Descuento fuera de política:</strong> El tope autorizado para vendedores es 15% (ingresaste ${descuento}%).`);
+      }
+
+      if (violations.length > 0) {
+        box.className = 'mt-4 rounded-xl p-4 border bg-rose-50 border-rose-200 text-rose-900';
+        box.innerHTML = `
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="alert-octagon" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i>
+            <div class="text-xs space-y-1">
+              <div class="font-bold text-sm text-rose-800">Propuesta incumple ${violations.length} regla(s) de negocio:</div>
+              <ul class="list-disc pl-4 space-y-1 text-rose-800">
+                ${violations.map(v => `<li>${v}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+        `;
+        btnFix.classList.remove('hidden');
+        btnSubmit.disabled = true;
+        btnSubmit.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        box.className = 'mt-4 rounded-xl p-4 border bg-emerald-50 border-emerald-200 text-emerald-900';
+        box.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0"></i>
+            <div class="text-xs">
+              <div class="font-bold text-sm text-emerald-800">Propuesta válida y aprobada por reglas de negocio</div>
+              <p class="text-emerald-700 mt-0.5">Cumple con los límites de crédito y margen comercial vigentes.</p>
+            </div>
+          </div>
+        `;
+        btnFix.classList.add('hidden');
+        btnSubmit.disabled = false;
+        btnSubmit.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+      lucide.createIcons();
+    }
+
+    function autoFixProposal() {
+      const clientId = parseInt(document.getElementById('prop-cliente').value);
+      const client = clientsData.find(c => c.id === clientId);
+
+      if (client.creditoMax === 0) {
+        document.getElementById('prop-credito-dias').value = 0;
+      } else {
+        if (parseInt(document.getElementById('prop-credito-dias').value) > 30) {
+          document.getElementById('prop-credito-dias').value = 30;
+        }
+        if (parseFloat(document.getElementById('prop-monto').value) > client.creditoMax) {
+          document.getElementById('prop-monto').value = client.creditoMax;
+        }
+      }
+      if (parseFloat(document.getElementById('prop-descuento').value) > 15) {
+        document.getElementById('prop-descuento').value = 15;
+      }
+      validateProposal();
+      showToast('Propuesta ajustada', 'Se aplicaron los parámetros máximos permitidos por política.', 'success');
+    }
+
+    function submitProposal() {
+      const clientId = parseInt(document.getElementById('prop-cliente').value);
+      const client = clientsData.find(c => c.id === clientId);
+      const monto = document.getElementById('prop-monto').value;
+      showToast('Propuesta registrada con éxito', `Enviada a ${client.nombre} por S/ ${monto} cumpliendo todas las políticas.`);
+    }
+
+    // Actualización de precios de catálogo
+    function renderCatalog() {
+      const list = document.getElementById('catalog-list');
+      const pendingCount = catalogItems.filter(i => !i.actualizado).length;
+      document.getElementById('catalog-status-summary').textContent = pendingCount > 0
+        ? `${pendingCount} producto(s) con tarifa desactualizada`
+        : 'Todo el catálogo está sincronizado al 100%';
+
+      list.innerHTML = catalogItems.map(item => `
+        <div class="p-3.5 flex items-center justify-between gap-3 bg-white hover:bg-slate-50/70 transition">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-mono text-slate-400">${item.id}</span>
+              ${item.actualizado
+                ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Vigente</span>'
+                : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">Tarifa anterior</span>'
+              }
+            </div>
+            <div class="text-xs sm:text-sm font-semibold text-slate-800 truncate mt-0.5">${item.nombre}</div>
+          </div>
+
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="text-right">
+              ${!item.actualizado ? `<div class="text-[11px] line-through text-slate-400">S/ ${item.precioAnterior.toFixed(2)}</div>` : ''}
+              <div class="text-sm font-bold text-slate-900">S/ ${item.precioActual.toFixed(2)}</div>
+            </div>
+            ${!item.actualizado ? `
+              <button onclick="syncSingleCatalogItem('${item.id}')" class="p-2 rounded-lg bg-brand-50 text-brand-700 hover:bg-brand-100 transition" title="Sincronizar precio ahora">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              </button>
+            ` : `
+              <div class="p-2 text-emerald-600">
+                <i data-lucide="check" class="w-4 h-4"></i>
+              </div>
+            `}
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function syncSingleCatalogItem(id) {
+      const item = catalogItems.find(i => i.id === id);
+      if (item) {
+        item.actualizado = true;
+        renderCatalog();
+        updateCatalogSyncTime();
+        showToast('Precio actualizado', `${item.nombre} sincronizado a S/ ${item.precioActual.toFixed(2)}.`);
+      }
+    }
+
+    function syncAllCatalogPrices() {
+      catalogItems.forEach(i => i.actualizado = true);
+      renderCatalog();
+      updateCatalogSyncTime();
+      showToast('Catálogo sincronizado', 'Todos los precios están actualizados para tus cotizaciones.');
+    }
+
+    function updateCatalogSyncTime() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('catalog-last-sync').innerHTML = `
+        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i>
+        <span class="text-emerald-700 font-semibold">Actualizado hoy ${timeStr}</span>
+      `;
+      lucide.createIcons();
+    }
+
+
+    // =========================================================================
+    // MÓDULO 2: DUEÑOS DE NEGOCIO
+    // =========================================================================
+    function selectQuoteType(type) {
+      currentQuoteType = type;
+      document.querySelectorAll('.quote-type-btn').forEach(btn => {
+        btn.classList.remove('border-2', 'border-brand-600', 'bg-brand-50/40');
+        btn.classList.add('border', 'border-slate-200', 'bg-white');
+      });
+      const active = document.getElementById(`qtype-${type}`);
+      active.classList.remove('border', 'border-slate-200', 'bg-white');
+      active.classList.add('border-2', 'border-brand-600', 'bg-brand-50/40');
+
+      const titles = {
+        estandar: 'Cotización Estándar',
+        volumen: 'Cotización Por Volumen',
+        recurrente: 'Cotización Recurrente Mensual'
+      };
+      document.getElementById('quote-summary-title').textContent = titles[type];
+
+      // Sugerencia inteligente según tipo
+      if (type === 'volumen') {
+        document.getElementById('chk-descuento').checked = true;
+        toggleQuoteVar('descuento');
+      }
+      calculateQuote();
+    }
+
+    function toggleQuoteVar(varName) {
+      const chk = document.getElementById(`chk-${varName}`);
+      const input = document.getElementById(`qvar-${varName}`);
+      const card = document.getElementById(`card-var-${varName}`);
+
+      if (chk.checked) {
+        input.disabled = false;
+        input.classList.remove('bg-slate-100', 'text-slate-400');
+        input.classList.add('bg-slate-50', 'text-slate-900');
+        card.classList.remove('border-slate-200');
+        card.classList.add('border-brand-200');
+      } else {
+        input.disabled = true;
+        input.classList.add('bg-slate-100', 'text-slate-400');
+        input.classList.remove('bg-slate-50', 'text-slate-900');
+        card.classList.add('border-slate-200');
+        card.classList.remove('border-brand-200');
+      }
+      calculateQuote();
+    }
+
+    function calculateQuote() {
+      const base = parseFloat(document.getElementById('qvar-base').value) || 0;
+      const qty = parseInt(document.getElementById('qvar-qty').value) || 0;
+      const subtotalBase = base * qty;
+
+      const useMargen = document.getElementById('chk-margen').checked;
+      const margenPct = useMargen ? (parseFloat(document.getElementById('qvar-margen').value) || 0) : 0;
+      const margenMonto = subtotalBase * (margenPct / 100);
+
+      const useDesc = document.getElementById('chk-descuento').checked;
+      const descPct = useDesc ? (parseFloat(document.getElementById('qvar-descuento').value) || 0) : 0;
+      const descMonto = (subtotalBase + margenMonto) * (descPct / 100);
+
+      const useEnvio = document.getElementById('chk-envio').checked;
+      const envioMonto = useEnvio ? (parseFloat(document.getElementById('qvar-envio').value) || 0) : 0;
+
+      const netoSinIgv = subtotalBase + margenMonto - descMonto + envioMonto;
+
+      const useIgv = document.getElementById('chk-igv').checked;
+      const igvPct = useIgv ? (parseFloat(document.getElementById('qvar-igv').value) || 0) : 0;
+      const igvMonto = netoSinIgv * (igvPct / 100);
+
+      const total = netoSinIgv + igvMonto;
+      const utilidadNeta = margenMonto - descMonto;
+
+      // Actualizar DOM resumen
+      document.getElementById('res-qty').textContent = qty;
+      document.getElementById('res-base').textContent = `S/ ${subtotalBase.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+      const rowMargen = document.getElementById('row-res-margen');
+      rowMargen.style.display = useMargen ? 'flex' : 'none';
+      document.getElementById('res-margen-pct').textContent = margenPct;
+      document.getElementById('res-margen').textContent = `+ S/ ${margenMonto.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+      const rowDesc = document.getElementById('row-res-descuento');
+      rowDesc.style.display = useDesc ? 'flex' : 'none';
+      document.getElementById('res-desc-pct').textContent = descPct;
+      document.getElementById('res-descuento').textContent = `- S/ ${descMonto.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+      const rowEnvio = document.getElementById('row-res-envio');
+      rowEnvio.style.display = useEnvio ? 'flex' : 'none';
+      document.getElementById('res-envio').textContent = `S/ ${envioMonto.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+      const rowIgv = document.getElementById('row-res-igv');
+      rowIgv.style.display = useIgv ? 'flex' : 'none';
+      document.getElementById('res-igv-pct').textContent = igvPct;
+      document.getElementById('res-igv').textContent = `S/ ${igvMonto.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+      document.getElementById('res-total').textContent = `S/ ${total.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById('res-profit').textContent = `S/ ${utilidadNeta.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function cancelQuoteOperation() {
+      document.getElementById('quote-client-name').value = '';
+      document.getElementById('quote-concept').value = '';
+      document.getElementById('qvar-base').value = 100;
+      document.getElementById('qvar-qty').value = 1;
+      document.getElementById('chk-margen').checked = true;
+      document.getElementById('chk-descuento').checked = false;
+      document.getElementById('chk-igv').checked = true;
+      document.getElementById('chk-envio').checked = false;
+      ['margen', 'descuento', 'igv', 'envio'].forEach(v => toggleQuoteVar(v));
+      selectQuoteType('estandar');
+      showToast('Operación anulada', 'La cotización fue reiniciada desde cero con total autonomía.', 'warning');
+    }
+
+    function generateAndSendQuote() {
+      const client = document.getElementById('quote-client-name').value.trim() || 'Cliente Nuevo';
+      const total = document.getElementById('res-total').textContent;
+      const newId = `COT-${Math.floor(110 + Math.random() * 89)}`;
+
+      pendingQuotes.unshift({
+        id: newId,
+        cliente: client,
+        monto: total,
+        diasSinRespuesta: 0,
+        notificado: false
+      });
+      renderPendingQuotes();
+      showToast('Cotización enviada al cliente', `${newId} para ${client} (${total}) añadida a seguimiento.`);
+    }
+
+    // Notificar clientes que aún no aceptan la oferta
+    function renderPendingQuotes() {
+      const container = document.getElementById('pending-quotes-list');
+      const unnotified = pendingQuotes.filter(q => !q.notificado).length;
+      document.getElementById('pending-quotes-badge').textContent = `${unnotified} oferta(s) por impulsar`;
+
+      container.innerHTML = pendingQuotes.map(q => `
+        <div class="p-3.5 rounded-xl border ${q.notificado ? 'bg-slate-50 border-slate-200/70' : 'bg-white border-slate-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono font-semibold text-brand-700">${q.id}</span>
+              <span class="text-xs px-2 py-0.5 rounded-full ${q.diasSinRespuesta >= 4 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'} font-medium">
+                ${q.diasSinRespuesta === 0 ? 'Recién enviada' : `Hace ${q.diasSinRespuesta} días`}
+              </span>
+            </div>
+            <div class="text-sm font-bold text-slate-900 mt-1">${q.cliente}</div>
+            <div class="text-xs text-slate-500">Monto ofertado: <strong class="text-slate-800">${q.monto}</strong></div>
+          </div>
+
+          <button onclick="notifyPendingQuote('${q.id}')" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
+            q.notificado
+              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+              : 'bg-brand-600 text-white hover:bg-brand-700 shadow-xs'
+          }">
+            <i data-lucide="${q.notificado ? 'check-check' : 'bell-ring'}" class="w-3.5 h-3.5"></i>
+            <span>${q.notificado ? 'Recordatorio enviado' : 'Notificar cliente'}</span>
+          </button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function notifyPendingQuote(id) {
+      const q = pendingQuotes.find(item => item.id === id);
+      if (q) {
+        q.notificado = true;
+        renderPendingQuotes();
+        showToast('Recordatorio enviado', `Se notificó por WhatsApp y correo a ${q.cliente} sobre la oferta ${q.id}.`);
+      }
+    }
+
+    // Gestión Postventa
+    function renderPostventa() {
+      const container = document.getElementById('postventa-list');
+      container.innerHTML = postventaClients.map(p => `
+        <div class="p-3.5 rounded-xl border border-slate-200/90 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold text-slate-900">${p.cliente}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">${p.salud}</span>
+            </div>
+            <div class="text-xs text-slate-500 mt-1 flex flex-wrap gap-x-3 gap-y-1">
+              <span>${p.entrega}</span>
+              <span>• Próxima recompra: <strong class="text-slate-700">${p.proximaRecompra}</strong></span>
+            </div>
+          </div>
+
+          <button onclick="triggerPostventaCheckin('${p.id}')" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
+            p.contactado
+              ? 'bg-slate-100 text-slate-600 border border-slate-200'
+              : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs'
+          }">
+            <i data-lucide="${p.contactado ? 'heart-handshake' : 'message-square-heart'}" class="w-3.5 h-3.5"></i>
+            <span>${p.contactado ? 'Seguimiento activo' : 'Check-in satisfacción'}</span>
+          </button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function triggerPostventaCheckin(id) {
+      const p = postventaClients.find(item => item.id === id);
+      if (p) {
+        p.contactado = true;
+        p.salud = 'Fidelizado';
+        renderPostventa();
+        showToast('Acción postventa registrada', `Encuesta rápida y recordatorio de recompra enviados a ${p.cliente}.`);
+      }
+    }
+
+
+    // =========================================================================
+    // MÓDULO 3: PERSONAL CON CONOCIMIENTO TÉCNICO
+    // =========================================================================
+    function runSecurityAudit() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('last-backup-text').textContent = `Verificado en vivo: Hoy, ${timeStr} (Integridad 100%)`;
+      showToast('Auditoría de seguridad completada', 'Certificados TLS 1.3, cifrado AES-256 y respaldos verificados sin anomalías.');
+    }
+
+    // Calculadora de Demora Logística
+    function calculateLogistics() {
+      const zonaHoras = parseFloat(document.getElementById('log-zona').value) || 0;
+      const factorTransporte = parseFloat(document.getElementById('log-transporte').value) || 1;
+      const prepHoras = parseFloat(document.getElementById('log-prep').value) || 0;
+      const contingenciaHoras = parseFloat(document.getElementById('log-contingencia').value) || 0;
+
+      const totalHours = Math.round((zonaHoras * factorTransporte) + prepHoras + contingenciaHoras);
+      document.getElementById('log-total-hours').textContent = `${totalHours} horas`;
+
+      // Calcular fecha futura exacta a partir de ahora
+      const eta = new Date(Date.now() + totalHours * 3600 * 1000);
+      const opcionesFecha = { weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' };
+      let formatted = eta.toLocaleDateString('es-PE', opcionesFecha);
+      formatted = formatted.charAt(0).toUpperCase() + formatted.slice(1);
+      document.getElementById('log-eta-date').textContent = formatted;
+    }
+
+    function resetLogisticsCalc() {
+      document.getElementById('log-zona').value = '36';
+      document.getElementById('log-transporte').value = '1';
+      document.getElementById('log-prep').value = '4';
+      document.getElementById('log-contingencia').value = '4';
+      calculateLogistics();
+      showToast('Parámetros restablecidos', 'Se volvieron a cargar las variables logísticas estándar.', 'info');
+    }
+
+    function copyLogisticsToClient() {
+      const eta = document.getElementById('log-eta-date').textContent;
+      const hours = document.getElementById('log-total-hours').textContent;
+      const msg = `Hola, tu pedido de Pulso Comercial ya está programado. Tiempo estimado de tránsito y preparación: ${hours}. Fecha estimada de entrega: ${eta}.`;
+
+      const tempInput = document.createElement('textarea');
+      tempInput.value = msg;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      showToast('Mensaje copiado al portapapeles', `Listo para enviar al cliente: "${eta}"`);
+    }
+
+    // Priorizador y Ajustador de Tareas Diarias
+    function renderTechTasks() {
+      const container = document.getElementById('tech-tasks-list');
+      const activeTasks = techTasks.filter(t => t.estado !== 'Completada');
+      const totalHoras = activeTasks.reduce((acc, t) => acc + t.horas, 0);
+      const pct = Math.min(100, Math.round((totalHoras / 8) * 100));
+
+      document.getElementById('tech-workload-label').textContent = `Carga activa hoy: ${totalHoras.toFixed(1)}h / 8.0h`;
+      document.getElementById('tech-workload-bar').style.width = `${pct}%`;
+
+      container.innerHTML = techTasks.map((t, index) => {
+        const isDone = t.estado === 'Completada';
+        const prioBadge = t.prioridad === 'Alta'
+          ? 'bg-rose-50 text-rose-700 border-rose-200'
+          : 'bg-amber-50 text-amber-800 border-amber-200';
+
+        return `
+          <div class="p-3 rounded-xl border ${isDone ? 'bg-slate-50 border-slate-200/60 opacity-65' : 'bg-white border-slate-200'} flex items-center justify-between gap-2.5 transition">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <!-- Controles de reordenamiento / prioridad -->
+              <div class="flex flex-col gap-0.5 pt-0.5">
+                <button onclick="moveTechTask(${index}, -1)" ${index === 0 ? 'disabled' : ''} class="text-slate-400 hover:text-slate-700 disabled:opacity-25" title="Subir prioridad">
+                  <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="moveTechTask(${index}, 1)" ${index === techTasks.length - 1 ? 'disabled' : ''} class="text-slate-400 hover:text-slate-700 disabled:opacity-25" title="Bajar prioridad">
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${prioBadge}">Prioridad ${t.prioridad}</span>
+                  <span class="text-[11px] font-medium text-slate-500">${t.bloque} (${t.horas}h)</span>
+                </div>
+                <div class="text-xs sm:text-sm font-semibold text-slate-900 mt-1 ${isDone ? 'line-through' : ''}">${t.titulo}</div>
+              </div>
+            </div>
+
+            <button onclick="toggleCompleteTechTask(${t.id})" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1 ${
+              isDone
+                ? 'bg-emerald-100 text-emerald-800'
+                : 'bg-brand-50 text-brand-700 hover:bg-brand-600 hover:text-white'
+            }">
+              <i data-lucide="${isDone ? 'check-circle' : 'play'}" class="w-3.5 h-3.5"></i>
+              <span>${isDone ? 'Hecho' : t.accion}</span>
+            </button>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function moveTechTask(index, direction) {
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= techTasks.length) return;
+      const temp = techTasks[index];
+      techTasks[index] = techTasks[targetIndex];
+      techTasks[targetIndex] = temp;
+      renderTechTasks();
+    }
+
+    function toggleCompleteTechTask(id) {
+      const task = techTasks.find(t => t.id === id);
+      if (task) {
+        task.estado = task.estado === 'Completada' ? 'Pendiente' : 'Completada';
+        renderTechTasks();
+        if (task.estado === 'Completada') {
+          showToast('Tarea completada', `"${task.titulo}" marcada como finalizada.`);
+        }
+      }
+    }
+
+    function addTechTask() {
+      const input = document.getElementById('new-tech-task-input');
+      const prio = document.getElementById('new-tech-task-prio').value;
+      const title = input.value.trim();
+      if (!title) return;
+
+      techTasks.unshift({
+        id: Date.now(),
+        titulo: title,
+        bloque: '17:00 - 18:00',
+        horas: 1.0,
+        prioridad: prio,
+        accion: 'Ejecutar ahora',
+        estado: 'Pendiente'
+      });
+      input.value = '';
+      renderTechTasks();
+      showToast('Tarea priorizada', 'Añadida al inicio de tu jornada operativa.');
+    }
+
+    // --- INICIALIZACIÓN GLOBAL ---
+    window.addEventListener('DOMContentLoaded', () => {
+      switchRole('vendedor');
+      renderClientsTable(clientsData);
+      populateProposalClients();
+      validateProposal();
+      renderCatalog();
+      calculateQuote();
+      renderPendingQuotes();
+      renderPostventa();
+      calculateLogistics();
+      renderTechTasks();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
